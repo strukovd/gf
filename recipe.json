@@ -1,0 +1,66 @@
+{
+  "id": "vue-modal",
+  "title": "Vue Modal Plugin",
+  "requires": {
+    "dependencies": ["vue"]
+  },
+  "steps": [
+    {
+      "type": "copy",
+      "from": "templates/modal.ts",
+      "to": {
+        "candidates": [
+          "src/plugins/modal.ts",
+          "plugins/modal.ts"
+        ],
+        "createParent": true
+      },
+      "mode": "skip-if-exists"
+    },
+    {
+      "type": "copy",
+      "from": "templates/ModalWrapper.vue",
+      "to": {
+        "candidates": [
+          "src/components/common/ModalWrapper.vue",
+          "src/components/ModalWrapper.vue"
+        ],
+        "createParent": true
+      },
+      "mode": "skip-if-exists"
+    },
+    {
+      "type": "insert",
+      "file": {
+        "candidates": [
+          "src/main.ts",
+          "main.ts"
+        ]
+      },
+      "skipIfContains": "app.use(modal)",
+      "insert": {
+        "after": "app.use(pinia)",
+        "text": "\napp.use(modal);"
+      }
+    },
+    {
+      "type": "insert",
+      "file": {
+        "candidates": [
+          "src/App.vue",
+          "App.vue"
+        ]
+      },
+      "skipIfContains": "<ModalWrapper",
+      "insert": {
+        "before": "</template>",
+        "text": "  <ModalWrapper />\n"
+      }
+    },
+    {
+      "type": "manual",
+      "title": "Add modals state to Pinia store",
+      "text": "Add `modals: []` to your app Pinia store manually if needed."
+    }
+  ]
+}
