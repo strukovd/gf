@@ -2,7 +2,7 @@
 
 import { Command } from 'commander';
 import chalk from 'chalk';
-import { applyRecipe } from './applyRecipe.js';
+import { apply } from './commands/apply.js';
 
 const program = new Command();
 
@@ -17,7 +17,7 @@ program
 	.description('Apply recipe to current project')
 	.action(async (recipeName: string) => {
 		try {
-			await applyRecipe(recipeName, process.cwd());
+			await apply(recipeName, process.cwd());
 		} catch (error) {
 			console.error(chalk.red('Failed to apply recipe.'));
 
@@ -41,7 +41,7 @@ program
 		}
 
 		try {
-			await applyRecipe(recipeName, process.cwd());
+			await apply(recipeName, process.cwd());
 		} catch (error) {
 			console.error(chalk.red('Failed to apply recipe.'));
 
