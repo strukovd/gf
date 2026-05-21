@@ -1,7 +1,6 @@
 {
 	"name": "gf-cli",
 	"version": "1.0.0",
-
 	"type": "module",
 	"bin": {
 		"gf": "./dist/cli.js"
@@ -16,7 +15,8 @@
 		"commander": "^14.0.3",
 		"diff": "^9.0.0",
 		"fast-glob": "^3.3.3",
-		"fs-extra": "^11.3.5"
+		"fs-extra": "^11.3.5",
+		"yaml": "^2.9.0"
 	},
 	"devDependencies": {
 		"@types/fs-extra": "^11.0.4",
