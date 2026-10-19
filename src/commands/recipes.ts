@@ -21,7 +21,7 @@ function formatRecipesTree(ids: Iterable<string>): string {
 		}
 	}
 
-	const lines = ['gf recipes:'];
+	const lines = ['ff recipes:'];
 	function render(node: TreeNode, prefix: string) {
 		const children = [...node.children.entries()].sort(([a], [b]) => a.localeCompare(b));
 		children.forEach(([name, child], index) => {
@@ -37,7 +37,7 @@ function formatRecipesTree(ids: Iterable<string>): string {
 
 export function showRecipes(): void {
 	const tree = formatRecipesTree(appStore.RECIPES.keys())
-		.replace('gf recipes:', chalk.bold.cyan('gf recipes:'))
+		.replace('ff recipes:', chalk.bold.cyan('ff recipes:'))
 		.replace(/^([│ ├└─]+)(.+)$/gm, (_, branch: string, name: string) => `${chalk.dim(branch)}${name}`);
 	logger.output(tree);
 }
