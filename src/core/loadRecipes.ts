@@ -5,13 +5,14 @@ import glob from 'fast-glob';
 import YAML from 'yaml';
 import appStore from '../store/app.js';
 import type { LoadedRecipe, Recipe } from '../types/types.js';
+import { logger } from '../utils/logger.js';
 
 const BASE_DIR = fileURLToPath(new URL('../../', import.meta.url));
 const RECIPES_DIR = path.join(BASE_DIR, 'recipes');
-const verbose = appStore.RUN_PARAMS.VERBOSE;
 
 /** Проверяет и загружает рецепты в (store) память */
 export async function loadRecipes(directory = RECIPES_DIR): Promise<Map<string, LoadedRecipe>> {
+	const startedAt = performance.now();
 	// УБЕДИМСЯ В КОРРЕКТНОСТИ ПУТИ
 	const RECIPES_DIR_ABSOLUTE = path.resolve(directory);
 	if(!(await stat(RECIPES_DIR_ABSOLUTE)).isDirectory()) {
@@ -19,14 +20,15 @@ export async function loadRecipes(directory = RECIPES_DIR): Promise<Map<string, 
 	}
 
 	// ИЩЕМ ФАЙЛЫ РЕЦЕПТОВ
-	if( verbose ) console.log(`Сканирую директорию рецептов: ${RECIPES_DIR_ABSOLUTE}...`);
+	logger.debug('Рецепты · сканирование');
+	logger.debug(`  Директория: ${RECIPES_DIR_ABSOLUTE}`);
 	const files = await glob('**/*.{json,yaml,yml}', {
 		cwd: RECIPES_DIR_ABSOLUTE,
 		onlyFiles: true,
 		followSymbolicLinks: false,
 		ignore: ['**/index.{json,yaml,yml}'],
 	});
-	if( verbose ) console.log(`Найденные файлы: ${files.length}`, files.map(f => `\n  ${f}`).join(''));
+	logger.debug(`  Найдено файлов: ${files.length}`);
 
 
 	// ПРОВЕЯЕМ КАЖДЫЙ РЕЦЕПТ НА КОРРЕКТНОСТЬ и СОХРАНЯЕМ В КАРТУ
@@ -57,9 +59,11 @@ export async function loadRecipes(directory = RECIPES_DIR): Promise<Map<string, 
 		}
 		// СОХРАНЯЕМ РЕЦЕПТ В КАРТУ (по id)
 		recipes.set(id, { recipe, group, filePath: FILE_PATH_ABSOLUTE, recipeDir: path.dirname(FILE_PATH_ABSOLUTE) });
+		logger.debug(`  ✔ ${id} ← ${file}`);
 	}
 
 	appStore.RECIPES = recipes;
+	logger.debug(`Рецепты · загружено: ${recipes.size} · ${(performance.now() - startedAt).toFixed(0)} мс`);
 	return recipes;
 }
 
