@@ -1,0 +1,43 @@
+import appStore from '../store/app.js';
+import chalk from 'chalk';
+import { logger } from '../utils/logger.js';
+
+type TreeNode = {
+	children: Map<string, TreeNode>;
+};
+
+/** Строит дерево по идентификаторам из store, без повторного чтения файлов. */
+function formatRecipesTree(ids: Iterable<string>): string {
+	const root: TreeNode = { children: new Map() };
+	for(const id of ids) {
+		let node = root;
+		for(const part of id.split('/')) {
+			let child = node.children.get(part);
+			if(!child) {
+				child = { children: new Map() };
+				node.children.set(part, child);
+			}
+			node = child;
+		}
+	}
+
+	const lines = ['gf recipes:'];
+	function render(node: TreeNode, prefix: string) {
+		const children = [...node.children.entries()].sort(([a], [b]) => a.localeCompare(b));
+		children.forEach(([name, child], index) => {
+			const last = index === children.length - 1;
+			lines.push(`${prefix}${last ? '└── ' : '├── '}${name}`);
+			render(child, `${prefix}${last ? '    ' : '│   '}`);
+		});
+	}
+	render(root, '');
+	if(root.children.size === 0) lines.push('Рецепты не найдены.');
+	return lines.join('\n');
+}
+
+export function showRecipes(): void {
+	const tree = formatRecipesTree(appStore.RECIPES.keys())
+		.replace('gf recipes:', chalk.bold.cyan('gf recipes:'))
+		.replace(/^([│ ├└─]+)(.+)$/gm, (_, branch: string, name: string) => `${chalk.dim(branch)}${name}`);
+	logger.output(tree);
+}
