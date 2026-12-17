@@ -40,6 +40,18 @@
 		],
 		"commands": [
 			{
+				"command": "ff.apply",
+				"title": "Применить рецепт…",
+				"category": "FF",
+				"icon": "$(play)"
+			},
+			{
+				"command": "ff.preview",
+				"title": "Предпросмотр рецепта…",
+				"category": "FF",
+				"icon": "$(eye)"
+			},
+			{
 				"command": "ff.refresh",
 				"title": "Обновить список рецептов",
 				"category": "FF",
@@ -84,6 +96,26 @@
 			],
 			"view/item/context": [
 				{
+					"command": "ff.preview",
+					"when": "view == ff.recipes && viewItem == recipe",
+					"group": "inline@1"
+				},
+				{
+					"command": "ff.apply",
+					"when": "view == ff.recipes && viewItem == recipe",
+					"group": "inline@2"
+				},
+				{
+					"command": "ff.preview",
+					"when": "view == ff.recipes && viewItem == recipe",
+					"group": "navigation@1"
+				},
+				{
+					"command": "ff.apply",
+					"when": "view == ff.recipes && viewItem == recipe",
+					"group": "navigation@2"
+				},
+				{
 					"command": "ff.openRecipe",
 					"when": "view == ff.recipes && viewItem == recipe",
 					"group": "navigation@9"
@@ -94,6 +126,18 @@
 					"command": "ff.openRecipe",
 					"when": "false"
 				}
+			],
+			"explorer/context": [
+				{
+					"command": "ff.apply",
+					"when": "explorerResourceIsFolder",
+					"group": "ff@1"
+				},
+				{
+					"command": "ff.preview",
+					"when": "explorerResourceIsFolder",
+					"group": "ff@2"
+				}
 			]
 		},
 		"configuration": {
@@ -103,6 +147,11 @@
 					"type": "boolean",
 					"default": false,
 					"description": "Подробный вывод в панели Output → FF (аналог --verbose)."
+				},
+				"ff.confirmChanges": {
+					"type": "boolean",
+					"default": true,
+					"description": "Перед применением рецепта показывать панель предпросмотра изменений (можно снять галочки с отдельных файлов)."
 				}
 			}
 		}
