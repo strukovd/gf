@@ -31,6 +31,7 @@ test('загрузка локальных рецептов', async t => {
 			group: 'vue',
 			filePath: path.join(root, 'vue/modal.yml'),
 			recipeDir: path.join(root, 'vue'),
+			source: 'builtin',
 		});
 	});
 
@@ -55,6 +56,30 @@ test('загрузка локальных рецептов', async t => {
 	await t.test('повторная загрузка убирает удалённые рецепты', async () => {
 		await rm(path.join(root, 'vue'), { recursive: true });
 		assert.equal((await loadRecipes(root)).has('vue/modal'), false);
+	});
+
+	await t.test('свои рецепты перекрывают встроенные; отсутствующая папка своих не мешает', async () => {
+		const builtin = path.join(root, 'sources/builtin');
+		const user = path.join(root, 'sources/user');
+		await put('sources/builtin/nest/config.yml', 'key: config\ntitle: builtin\nsteps: []');
+		await put('sources/builtin/nest/swagger.yml', 'key: swagger\nsteps: []');
+		await put('sources/user/nest/config.yml', 'key: config\ntitle: mine\nsteps: []');
+		await put('sources/user/bash/aliases.yml', 'key: aliases\nsteps: []');
+		const loaded = await loadRecipes([
+			{ dir: builtin, kind: 'builtin' },
+			{ dir: user, kind: 'user', optional: true },
+		]);
+		assert.deepEqual([...loaded.keys()].sort(), ['bash/aliases', 'nest/config', 'nest/swagger']);
+		assert.equal(loaded.get('nest/config')!.recipe.title, 'mine');
+		assert.equal(loaded.get('nest/config')!.source, 'user');
+		assert.equal(loaded.get('nest/swagger')!.source, 'builtin');
+
+		const withoutUser = await loadRecipes([
+			{ dir: builtin, kind: 'builtin' },
+			{ dir: path.join(root, 'sources/missing'), kind: 'user', optional: true },
+		]);
+		assert.equal(withoutUser.get('nest/config')!.recipe.title, 'builtin');
+		await rm(path.join(root, 'sources'), { recursive: true });
 	});
 
 	await t.test('пустая папка и отсутствующая папка различаются', async () => {

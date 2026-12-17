@@ -16,7 +16,7 @@ test('движок рецептов', async t => {
 	const context: RecipeContext = {
 		projectRoot: root,
 		loadedRecipe: {
-			group: 'test', filePath: path.join(root, 'recipe.yml'), recipeDir: root,
+			group: 'test', filePath: path.join(root, 'recipe.yml'), recipeDir: root, source: 'builtin',
 			recipe: { key: 'test', steps: [], $resources: { body: 'owner=local\n' } },
 		},
 	};

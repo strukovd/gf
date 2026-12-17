@@ -5,6 +5,16 @@ export type LoadedRecipe = {
 	group: string;
 	filePath: string;
 	recipeDir: string;
+	source: RecipeSourceKind;
+};
+
+/** builtin — папка recipes самой утилиты, user — ~/.ff/recipes. */
+export type RecipeSourceKind = 'builtin' | 'user';
+export type RecipeSource = {
+	dir: string;
+	kind: RecipeSourceKind;
+	// Отсутствующая необязательная папка пропускается без ошибки.
+	optional?: boolean;
 };
 
 export type Recipe = {
