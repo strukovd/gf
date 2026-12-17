@@ -14,6 +14,8 @@ npm run dev -- <моя команда>
 ff -h # Помощь
 ff recipes # Список загруженных рецептом
 ff exec <recipeId> # Применить рецепт (к текущей директории)
+ff exec <recipeId> --dry-run # Показать изменения, ничего не меняя
+ff exec <recipeId> --diff [terminal|code] # Применить и показать diff (FF_DIFF=code — включить всегда)
 
 # Рецепты сгруппированы по папкам
 ff exec <key> [--verbose]

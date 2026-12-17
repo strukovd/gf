@@ -8,17 +8,34 @@ import { exec } from './commands/exec.js';
 import appStore from './store/app.js';
 import { logger } from './utils/logger.js';
 
-const commands = [
+type CommandDefinition = {
+	command: string;
+	desc: string;
+	options?: [flags: string, desc: string][];
+	action: (...args: any[]) => void | Promise<void>;
+};
+
+const commands: CommandDefinition[] = [
 	{ command: 'recipes', desc: 'Показать дерево загруженных рецептов', action: showRecipes },
-	{ command: 'exec <recipeId>', desc: 'Применить рецепт к текущей директории', action: exec },
-]
+	{
+		command: 'exec <recipeId>',
+		desc: 'Применить рецепт к текущей директории',
+		options: [
+			['--dry-run', 'Не менять файлы и не запускать RUN, только показать изменения'],
+			['--diff [mode]', 'Показать diff после применения: terminal | code | auto (по умолчанию — FF_DIFF или none)'],
+			['--no-diff', 'Не показывать diff, даже если задан FF_DIFF'],
+		],
+		action: exec,
+	},
+];
 
 function registerCommands(program: Command) {
 	for(const cmd of commands) {
-		program
+		const command = program
 			.command(cmd.command)
-			.description(cmd.desc)
-			.action(cmd.action);
+			.description(cmd.desc);
+		for(const [flags, desc] of cmd.options ?? []) command.option(flags, desc);
+		command.action(cmd.action);
 	}
 }
 
