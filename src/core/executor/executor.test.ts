@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { test } from 'node:test';
+import { execute } from './index.js';
+import { resolveContent } from './content.js';
+import { resolveTarget } from './paths.js';
+import { exec } from '../../commands/exec.js';
+import appStore from '../../store/app.js';
+import type { RecipeContext, RecipeStep } from '../../types/types.js';
+
+test('движок рецептов', async t => {
+	const root = await mkdtemp(path.join(os.tmpdir(), 'ff-exec-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const context: RecipeContext = {
+		projectRoot: root,
+		loadedRecipe: {
+			group: 'test', filePath: path.join(root, 'recipe.yml'), recipeDir: root,
+			recipe: { key: 'test', steps: [], $resources: { body: 'owner=local\n' } },
+		},
+	};
+	const run = async (steps: RecipeStep[]) => {
+		context.loadedRecipe.recipe.steps = steps;
+		await execute(context);
+	};
+
+	await t.test('создание, ресурсы, последовательность, повторный запуск и конфликт', async () => {
+		const steps: RecipeStep[] = [
+			{ action: 'CREATE_FILE', to: 'nested/config', from: 'mode=dev\n' },
+			{ action: 'PREPEND', to: 'nested/config', from: '# header\n' },
+			{ action: 'APPEND', to: 'nested/config', from: 'R::body', block: { start: '# [start]', end: '# [end]' } },
+			{ action: 'REPLACE', to: 'nested/config', replace: [['mode=dev', 'mode=prod']], skipIfContains: 'mode=prod' },
+		];
+		await run(steps);
+		const expected = '# header\nmode=prod\n# [start]\nowner=local\n# [end]\n';
+		assert.equal(await readFile(path.join(root, 'nested/config'), 'utf8'), expected);
+		await run(steps);
+		assert.equal(await readFile(path.join(root, 'nested/config'), 'utf8'), expected);
+		context.loadedRecipe.recipe.$resources!.body = 'owner=updated $&';
+		await run([steps[2]!]);
+		assert.match(await readFile(path.join(root, 'nested/config'), 'utf8'), /owner=updated \$&/);
+		await run([{ action: 'CREATE_FILE', to: 'nested/config', from: '', onConflict: 'replace' }]);
+		assert.equal(await readFile(path.join(root, 'nested/config'), 'utf8'), '');
+	});
+
+	await t.test('F:: относительно рецепта и пути ~/ относительно home', async () => {
+		await writeFile(path.join(root, 'resource.txt'), 'file resource');
+		assert.equal(await resolveContent('F::resource.txt', context), 'file resource');
+		assert.equal(resolveTarget('~/example', context), path.join(os.homedir(), 'example'));
+		await assert.rejects(resolveContent('R::missing', context), /Ресурс не найден/);
+	});
+
+	await t.test('APPEND и PREPEND создают файл и не дублируют текст', async () => {
+		const steps: RecipeStep[] = [
+			{ action: 'APPEND', to: 'new', from: 'tail' },
+			{ action: 'PREPEND', to: 'new', from: 'head' },
+		];
+		await run(steps);
+		await run(steps);
+		assert.equal(await readFile(path.join(root, 'new'), 'utf8'), 'head\ntail\n');
+	});
+
+	await t.test('все шаги проверяются до первого изменения', async () => {
+		for(const bad of [
+			{ type: 'INSERT' }, { action: 'UNKNOWN' }, { action: 'RUN', command: '' },
+			{ action: 'CREATE_FILE', to: 'x', from: null },
+			{ action: 'REPLACE', to: 'x', replace: [['[', 'x']] },
+		]) {
+			const steps = [{ action: 'CREATE_FILE', to: 'must-not-exist', from: 'oops' }, bad] as RecipeStep[];
+			await assert.rejects(run(steps), /Шаг 2/);
+			await assert.rejects(readFile(path.join(root, 'must-not-exist')), /ENOENT/);
+		}
+	});
+
+	await t.test('REPLACE: flags, группы и ошибка без частичной записи файла', async () => {
+		await writeFile(path.join(root, 'replace'), 'a1 a2');
+		await run([{ action: 'REPLACE', to: 'replace', flags: 'g', replace: [['a(\\d)', 'b$1']] }]);
+		assert.equal(await readFile(path.join(root, 'replace'), 'utf8'), 'b1 b2');
+		await assert.rejects(run([{ action: 'REPLACE', to: 'replace', replace: [['b1', 'c1'], ['missing', 'x']] }]), /Нет совпадения/);
+		assert.equal(await readFile(path.join(root, 'replace'), 'utf8'), 'b1 b2');
+	});
+
+	await t.test('повреждённые маркеры отклоняются без изменения файла', async () => {
+		await writeFile(path.join(root, 'broken'), '# start\nold');
+		await assert.rejects(run([{ action: 'APPEND', to: 'broken', from: 'new', block: { start: '# start', end: '# end' } }]), /Повреждён/);
+		assert.equal(await readFile(path.join(root, 'broken'), 'utf8'), '# start\nold');
+	});
+
+	await t.test('RUN ожидается; cwd, буквальные аргументы и остановка после ошибки', async () => {
+		await run([
+			{ action: 'RUN', command: '/bin/sh', args: ['-c', 'printf "%s" "$1" > exec-result', 'sh', '$HOME; literal'], cwd: 'nested' },
+			{ action: 'REPLACE', to: 'nested/exec-result', replace: [['literal', 'ok']] },
+		]);
+		assert.equal(await readFile(path.join(root, 'nested/exec-result'), 'utf8'), '$HOME; ok');
+		await assert.rejects(run([
+			{ action: 'RUN', command: '/bin/sh', args: ['-c', 'exit 7'] },
+			{ action: 'CREATE_FILE', to: 'after-error', from: 'oops' },
+		]), /код 7/);
+		await assert.rejects(readFile(path.join(root, 'after-error')), /ENOENT/);
+		await assert.rejects(run([{ action: 'RUN', command: '/does-not-exist' }]), /ENOENT/);
+	});
+
+	await t.test('CLI-обработчик берёт рецепт из store и сбрасывает текущий рецепт', async () => {
+		const oldDirectory = appStore.WORKDIR;
+		const oldRecipes = appStore.RECIPES;
+		const oldRecipe = appStore.RECIPE;
+		try {
+			appStore.WORKDIR = root;
+			context.loadedRecipe.recipe.steps = [{ action: 'CREATE_FILE', to: 'from-store', from: 'ok' }];
+			appStore.RECIPES = new Map([['test/test', context.loadedRecipe]]);
+			await exec('test/test');
+			assert.equal(await readFile(path.join(root, 'from-store'), 'utf8'), 'ok');
+			assert.equal(appStore.RECIPE, oldRecipe);
+			await assert.rejects(exec('missing'), /Рецепт не найден/);
+		} finally {
+			appStore.WORKDIR = oldDirectory;
+			appStore.RECIPES = oldRecipes;
+			appStore.RECIPE = oldRecipe;
+		}
+	});
+});

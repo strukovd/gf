@@ -4,11 +4,13 @@ import packageJson from '../package.json' with { type: 'json' };
 import { Command } from 'commander';
 import { loadRecipes } from './core/loadRecipes.js';
 import { showRecipes } from './commands/recipes.js';
+import { exec } from './commands/exec.js';
 import appStore from './store/app.js';
 import { logger } from './utils/logger.js';
 
 const commands = [
 	{ command: 'recipes', desc: 'Показать дерево загруженных рецептов', action: showRecipes },
+	{ command: 'exec <recipeId>', desc: 'Применить рецепт к текущей директории', action: exec },
 ]
 
 function registerCommands(program: Command) {
