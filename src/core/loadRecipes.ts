@@ -8,17 +8,20 @@ import appStore from '../store/app.js';
 import type { LoadedRecipe, Recipe, RecipeSource } from '../types/types.js';
 import { logger } from '../utils/logger.js';
 
-const BASE_DIR = fileURLToPath(new URL('../../', import.meta.url));
-export const BUILTIN_RECIPES_DIR = path.join(BASE_DIR, 'recipes');
+/** Папка recipes рядом с утилитой. Считается при вызове: в сборке расширения import.meta.url нет. */
+export function builtinRecipesDir(): string {
+	return path.join(fileURLToPath(new URL('../../', import.meta.url)), 'recipes');
+}
 
 /** Свои рецепты: FF_RECIPES_DIR или ~/.ff/recipes. */
 export function userRecipesDir(): string {
 	return process.env.FF_RECIPES_DIR || path.join(os.homedir(), '.ff', 'recipes');
 }
 
-export function defaultSources(): RecipeSource[] {
+/** Встроенные и свои рецепты; оболочка может указать, где лежат встроенные. */
+export function defaultSources(builtinDir = builtinRecipesDir()): RecipeSource[] {
 	return [
-		{ dir: BUILTIN_RECIPES_DIR, kind: 'builtin' },
+		{ dir: builtinDir, kind: 'builtin' },
 		{ dir: userRecipesDir(), kind: 'user', optional: true },
 	];
 }
