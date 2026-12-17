@@ -9,10 +9,93 @@
 	"engines": {
 		"vscode": "^1.95.0"
 	},
-	"categories": ["Other"],
+	"categories": [
+		"Other"
+	],
 	"main": "./dist/extension.js",
 	"activationEvents": [],
 	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "ff",
+					"title": "FF Recipes",
+					"icon": "media/ff.svg"
+				}
+			]
+		},
+		"views": {
+			"ff": [
+				{
+					"id": "ff.recipes",
+					"name": "Рецепты"
+				}
+			]
+		},
+		"viewsWelcome": [
+			{
+				"view": "ff.recipes",
+				"contents": "Рецептов пока нет.\n[Открыть папку своих рецептов](command:ff.openUserRecipes)"
+			}
+		],
+		"commands": [
+			{
+				"command": "ff.refresh",
+				"title": "Обновить список рецептов",
+				"category": "FF",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "ff.openRecipe",
+				"title": "Открыть файл рецепта",
+				"category": "FF",
+				"icon": "$(go-to-file)"
+			},
+			{
+				"command": "ff.openUserRecipes",
+				"title": "Открыть папку своих рецептов (~/.ff/recipes)",
+				"category": "FF",
+				"icon": "$(folder-opened)"
+			},
+			{
+				"command": "ff.showLog",
+				"title": "Показать лог",
+				"category": "FF",
+				"icon": "$(output)"
+			}
+		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "ff.refresh",
+					"when": "view == ff.recipes",
+					"group": "navigation@9"
+				},
+				{
+					"command": "ff.openUserRecipes",
+					"when": "view == ff.recipes",
+					"group": "more@1"
+				},
+				{
+					"command": "ff.showLog",
+					"when": "view == ff.recipes",
+					"group": "more@2"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "ff.openRecipe",
+					"when": "view == ff.recipes && viewItem == recipe",
+					"group": "navigation@9"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "ff.openRecipe",
+					"when": "false"
+				}
+			]
+		},
 		"configuration": {
 			"title": "FF Recipes",
 			"properties": {
