@@ -1,0 +1,39 @@
+{
+	"name": "ff-recipes",
+	"displayName": "FF Recipes",
+	"description": "Применение рецептов ff (шаблонных действий) к проекту из VS Code",
+	"version": "0.1.0",
+	"publisher": "strukovd",
+	"private": true,
+	"license": "UNLICENSED",
+	"engines": {
+		"vscode": "^1.95.0"
+	},
+	"categories": ["Other"],
+	"main": "./dist/extension.js",
+	"activationEvents": [],
+	"contributes": {
+		"configuration": {
+			"title": "FF Recipes",
+			"properties": {
+				"ff.verbose": {
+					"type": "boolean",
+					"default": false,
+					"description": "Подробный вывод в панели Output → FF (аналог --verbose)."
+				}
+			}
+		}
+	},
+	"scripts": {
+		"build": "node build.mjs",
+		"watch": "node build.mjs --watch",
+		"typecheck": "tsc --noEmit",
+		"package": "node build.mjs --production && vsce package --no-dependencies"
+	},
+	"devDependencies": {
+		"@types/vscode": "~1.95.0",
+		"@vscode/vsce": "^3.0.0",
+		"esbuild": "^0.28.2",
+		"typescript": "^6.0.3"
+	}
+}

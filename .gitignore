@@ -1,3 +1,6 @@
 node_modules
 .dist
 dist
+# VS Code-расширение: копия рецептов и пакет
+vscode/recipes
+*.vsix

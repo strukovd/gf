@@ -1,0 +1,6 @@
+**
+!package.json
+!dist/extension.js
+!recipes/**
+!media/**
+!README.md
