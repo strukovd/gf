@@ -240,12 +240,12 @@ test('Nest-рецепты на стандартном проекте', async t =
   await t.test('log-port требует config; ошибочная структура отклоняется до npm и записи', async () => {
     const dir = await fixture('invalid');
     const before = await readFile(path.join(dir, 'src/main.ts'), 'utf8');
-    await assert.rejects(run('nest/log-port', dir), /шаг 1/);
+    await assert.rejects(run('nest/log-port', dir), /шаг 2 \(CHECK\): Сначала выполните ff exec nest\/config/);
     assert.equal(await readFile(path.join(dir, 'src/main.ts'), 'utf8'), before);
     await writeFile(path.join(dir, 'src/main.ts'), 'custom bootstrap');
     const commands = await readFile(process.env.FF_NEST_RUN_LOG!, 'utf8');
-    await assert.rejects(run('nest/swagger', dir), /шаг 1/);
-    await assert.rejects(run('nest/prefix', dir), /шаг 1/);
+    await assert.rejects(run('nest/swagger', dir), /шаг 2 \(CHECK\)/);
+    await assert.rejects(run('nest/prefix', dir), /шаг 2 \(CHECK\)/);
     assert.equal(await readFile(path.join(dir, 'src/main.ts'), 'utf8'), 'custom bootstrap');
     assert.equal(await readFile(process.env.FF_NEST_RUN_LOG!, 'utf8'), commands);
   });

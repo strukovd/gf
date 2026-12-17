@@ -2,17 +2,13 @@ key: config
 title: Глобальный модуль конфигурации
 description: Установка @nestjs/config, регистрация ConfigModule и создание шаблона .env без перезаписи существующего.
 steps:
-  - action: RUN
-    desc: Проверка главного модуля
-    command: node
-    args:
-      - '-e'
-      - |
-        const fs = require('node:fs');
-        const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-        const module = fs.readFileSync('src/app.module.ts', 'utf8');
-        if (!pkg.dependencies?.['@nestjs/core']) throw new Error('Запустите рецепт из корня Nest-проекта');
-        if (!/@Module\s*\(\s*\{[\s\S]*?\bimports\s*:\s*\[/.test(module)) throw new Error('В src/app.module.ts ожидается @Module({ imports: [...] })');
+  - action: CHECK
+    dependency: '@nestjs/core'
+    message: Запустите рецепт из корня Nest-проекта
+  - action: CHECK
+    file: src/app.module.ts
+    contains: '@Module\s*\(\s*\{[\s\S]*?\bimports\s*:\s*\['
+    message: 'В src/app.module.ts ожидается @Module({ imports: [...] })'
   - action: RUN
     desc: Установка модуля конфигурации
     command: npm

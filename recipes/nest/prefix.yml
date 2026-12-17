@@ -2,33 +2,31 @@ key: prefix
 title: Префикс маршрутов /api/v1
 description: URI-версионирование из руководства, с версией 1 по умолчанию для контроллеров.
 steps:
-  - action: RUN
-    desc: Проверка структуры Nest-проекта
-    command: node
-    args:
-      - '-e'
-      - |
-        const fs = require('node:fs');
-        const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-        const main = fs.readFileSync('src/main.ts', 'utf8');
-        if (!pkg.dependencies?.['@nestjs/core']) throw new Error('Запустите рецепт из корня Nest-проекта');
-        if (!/const\s+app\s*=\s*await\s+NestFactory\.create(?:<[^>]+>)?\([^;]+\);/.test(main)) throw new Error('В src/main.ts ожидается const app = await NestFactory.create(...)');
-        if (/app\.setGlobalPrefix\s*\(/.test(main)) throw new Error('В main.ts уже задан global prefix: сначала согласуйте его с /api/v1');
+  - action: CHECK
+    dependency: '@nestjs/core'
+    message: Запустите рецепт из корня Nest-проекта
+  - action: CHECK
+    file: src/main.ts
+    contains: 'const\s+app\s*=\s*await\s+NestFactory\.create(?:<[^>]+>)?\([^;]+\);'
+    message: В src/main.ts ожидается const app = await NestFactory.create(...)
+  - action: CHECK
+    file: src/main.ts
+    notContains: 'app\.setGlobalPrefix\s*\('
+    message: В main.ts уже задан global prefix, сначала согласуйте его с /api/v1
   - action: PREPEND
     desc: Импорт VersioningType
     to: src/main.ts
     from: R::import
-  - action: REPLACE
-    desc: Включение URI-версионирования до запуска сервера
+  - action: INSERT_AFTER
+    desc: Включение URI-версионирования сразу после создания приложения
     to: src/main.ts
+    match: 'const\s+app\s*=\s*await\s+NestFactory\.create(?:<[^>]+>)?\([^;]+\);'
+    from: R::versioning
     skipIfContains: app.enableVersioning(
-    replace:
-      - ['const\s+app\s*=\s*await\s+NestFactory\.create(?:<[^>]+>)?\([^;]+\);', 'R::versioning']
 $resources:
   import: |-
     import { VersioningType } from '@nestjs/common';
   versioning: |2-
-    $&
       app.enableVersioning({
         type: VersioningType.URI,
         prefix: 'api/v',

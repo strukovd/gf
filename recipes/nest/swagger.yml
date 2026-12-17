@@ -2,18 +2,17 @@ key: swagger
 title: Swagger по /api
 description: Установка @nestjs/swagger и публикация Swagger UI по /api. Для стандартного HTTP-приложения Nest (Express).
 steps:
-  - action: RUN
-    desc: Проверка структуры Nest-проекта
-    command: node
-    args:
-      - '-e'
-      - |
-        const fs = require('node:fs');
-        const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-        const main = fs.readFileSync('src/main.ts', 'utf8');
-        if (!pkg.dependencies?.['@nestjs/core']) throw new Error('Запустите рецепт из корня Nest-проекта');
-        if (!/^[ \t]*await\s+app\.listen\(/m.test(main)) throw new Error('В src/main.ts ожидается await app.listen(...)');
-        if (/NestFastifyApplication|FastifyAdapter/.test(main)) throw new Error('Этот рецепт рассчитан на Express, Fastify требует отдельной настройки');
+  - action: CHECK
+    dependency: '@nestjs/core'
+    message: Запустите рецепт из корня Nest-проекта
+  - action: CHECK
+    file: src/main.ts
+    contains: '^[ \t]*await\s+app\.listen\('
+    message: В src/main.ts ожидается await app.listen(...)
+  - action: CHECK
+    file: src/main.ts
+    notContains: 'NestFastifyApplication|FastifyAdapter'
+    message: Этот рецепт рассчитан на Express, Fastify требует отдельной настройки
   - action: RUN
     desc: Установка Swagger
     command: npm
@@ -22,12 +21,12 @@ steps:
     desc: Импорт Swagger
     to: src/main.ts
     from: R::import
-  - action: REPLACE
+  - action: INSERT_BEFORE
     desc: Настройка Swagger перед запуском сервера
     to: src/main.ts
+    match: '^[ \t]*await\s+app\.listen\('
+    from: R::swagger
     skipIfContains: SwaggerModule.setup(
-    replace:
-      - ['^([ \t]*)await\s+app\.listen\(', 'R::swagger']
 $resources:
   import: |-
     import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -39,4 +38,3 @@ $resources:
         .build();
       const documentFactory = () => SwaggerModule.createDocument(app, swaggerConfig);
       SwaggerModule.setup('api', app, documentFactory);
-    $&
