@@ -140,6 +140,46 @@ test('движок рецептов', async t => {
 		assert.equal(await readFile(path.join(root, 'after-run'), 'utf8'), 'from recipe + run\n + append\n');
 	});
 
+	await t.test('INSERT_AFTER и INSERT_BEFORE: строкой ниже/выше, без дублей, CRLF', async () => {
+		await writeFile(path.join(root, 'insert'), 'import a;\nconst app = create(\n  x);\nlisten();');
+		const steps: RecipeStep[] = [
+			{ action: 'INSERT_AFTER', to: 'insert', match: 'const app = create\\([^;]*\\);', from: '  setup();\n' },
+			{ action: 'INSERT_BEFORE', to: 'insert', match: 'listen\\(', from: '  swagger();' },
+			{ action: 'INSERT_AFTER', to: 'insert', match: 'listen\\(\\);', from: '// end' },
+			{ action: 'INSERT_BEFORE', to: 'insert', match: '^import', from: '// start' },
+		];
+		await run(steps);
+		await run(steps);
+		const expected = '// start\nimport a;\nconst app = create(\n  x);\n  setup();\n  swagger();\nlisten();\n// end';
+		assert.equal(await readFile(path.join(root, 'insert'), 'utf8'), expected);
+
+		await writeFile(path.join(root, 'insert-crlf'), 'a\r\nb\r\n');
+		await run([{ action: 'INSERT_AFTER', to: 'insert-crlf', match: '^a', from: 'x\ny\n' }]);
+		assert.equal(await readFile(path.join(root, 'insert-crlf'), 'utf8'), 'a\r\nx\r\ny\r\nb\r\n');
+
+		await assert.rejects(run([{ action: 'INSERT_AFTER', to: 'insert', match: 'missing', from: 'never-inserted' }]), /Нет совпадения/);
+		await run([{ action: 'INSERT_AFTER', to: 'insert', match: '^import', from: 'other', skipIfContains: 'setup()' }]);
+		assert.equal(await readFile(path.join(root, 'insert'), 'utf8'), expected);
+	});
+
+	await t.test('CHECK: файл, содержимое, зависимость; сообщение автора', async () => {
+		await writeFile(path.join(root, 'package.json'), JSON.stringify({ devDependencies: { vue: '*' } }));
+		await writeFile(path.join(root, 'checked'), 'createApp(App)');
+		await run([
+			{ action: 'CHECK', dependency: 'vue' },
+			{ action: 'CHECK', file: 'checked', contains: 'createApp\\(', notContains: '\\.use\\(' },
+		]);
+		await assert.rejects(run([{ action: 'CHECK', dependency: '@nestjs/core', message: 'Это не Nest' }]), /Это не Nest \(в package\.json нет зависимости/);
+		await assert.rejects(run([{ action: 'CHECK', file: 'nope' }]), /файл не найден/);
+		await assert.rejects(run([{ action: 'CHECK', file: 'checked', notContains: 'App' }]), /есть совпадение/);
+		await assert.rejects(run([{ action: 'CHECK', file: 'checked', dependency: 'vue' } as RecipeStep]), /ровно одно/);
+		// CHECK видит изменения предыдущих шагов, ещё не записанные на диск.
+		await run([
+			{ action: 'APPEND', to: 'checked', from: '.use(x)' },
+			{ action: 'CHECK', file: 'checked', contains: '\\.use\\(' },
+		]);
+	});
+
 	await t.test('CLI-обработчик берёт рецепт из store и сбрасывает текущий рецепт', async () => {
 		const oldDirectory = appStore.WORKDIR;
 		const oldRecipes = appStore.RECIPES;

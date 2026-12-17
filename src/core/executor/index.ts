@@ -1,6 +1,8 @@
 import type { ExecuteOptions, RecipeContext, RecipeStep, StepContext } from '../../types/types.js';
 import { createFile, addText, replaceText } from './actions/files.js';
 import { run } from './actions/run.js';
+import { insertText } from './actions/insert.js';
+import { check } from './actions/check.js';
 import { validateSteps } from './validate.js';
 import { Workspace, type FileChange } from './workspace.js';
 import { logger } from '../../utils/logger.js';
@@ -12,7 +14,10 @@ const handlers = {
 	CREATE_FILE: createFile,
 	APPEND: addText,
 	PREPEND: addText,
+	INSERT_AFTER: insertText,
+	INSERT_BEFORE: insertText,
 	REPLACE: replaceText,
+	CHECK: check,
 	RUN: run,
 	MANUAL: async (step, _context) => {
 		logger.output(`${step.title}\n${step.text}`);

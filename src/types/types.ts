@@ -53,6 +53,25 @@ export type ReplaceStep = StepBase & {
 	// Позволяет явно пропустить уже применённую вставку.
 	skipIfContains?: string;
 };
+export type InsertStep = StepBase & {
+	action: 'INSERT_AFTER' | 'INSERT_BEFORE';
+	to: string;
+	// Регулярное выражение; текст вставляется отдельной строкой ниже/выше найденной строки.
+	match: string;
+	from: string;
+	flags?: string;
+	// По умолчанию шаг пропускается, если файл уже содержит вставляемый текст.
+	skipIfContains?: string;
+};
+export type CheckStep = StepBase & {
+	action: 'CHECK';
+	// Проверяется ровно одно: файл (и, при необходимости, его содержимое) или зависимость.
+	file?: string;
+	contains?: string;
+	notContains?: string;
+	dependency?: string;
+	message?: string;
+};
 export type RunStep = StepBase & {
 	action: 'RUN';
 	command: string;
@@ -64,4 +83,4 @@ export type ManualStep = StepBase & {
 	title: string;
 	text: string;
 };
-export type RecipeStep = CreateFileStep | AddTextStep | ReplaceStep | RunStep | ManualStep;
+export type RecipeStep = CreateFileStep | AddTextStep | InsertStep | ReplaceStep | CheckStep | RunStep | ManualStep;

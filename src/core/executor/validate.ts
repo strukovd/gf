@@ -55,6 +55,30 @@ function validateStep(value: unknown): void {
 				new RegExp(rule[0], step.flags as string | undefined ?? 'm');
 			}
 			break;
+		case 'INSERT_AFTER':
+		case 'INSERT_BEFORE':
+			string('to');
+			string('match');
+			string('from');
+			if(step.flags !== undefined) string('flags', true);
+			if(step.skipIfContains !== undefined) string('skipIfContains');
+			new RegExp(step.match as string, step.flags as string | undefined ?? 'm');
+			break;
+		case 'CHECK': {
+			const subjects = ['file', 'dependency'].filter(key => step[key] !== undefined);
+			if(subjects.length !== 1) throw new Error('CHECK проверяет ровно одно: file или dependency');
+			for(const key of ['file', 'dependency', 'contains', 'notContains']) {
+				if(step[key] !== undefined) string(key);
+			}
+			if(step.message !== undefined) string('message');
+			if(step.dependency !== undefined && (step.contains !== undefined || step.notContains !== undefined)) {
+				throw new Error('contains и notContains применимы только к file');
+			}
+			for(const key of ['contains', 'notContains']) {
+				if(step[key] !== undefined) new RegExp(step[key] as string, 'm');
+			}
+			break;
+		}
 		case 'RUN':
 			string('command');
 			if(step.cwd !== undefined) string('cwd');
