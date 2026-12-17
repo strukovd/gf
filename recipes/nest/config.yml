@@ -1,0 +1,54 @@
+key: config
+title: Глобальный модуль конфигурации
+description: Установка @nestjs/config, регистрация ConfigModule и создание шаблона .env без перезаписи существующего.
+steps:
+  - action: RUN
+    desc: Проверка главного модуля
+    command: node
+    args:
+      - '-e'
+      - |
+        const fs = require('node:fs');
+        const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+        const module = fs.readFileSync('src/app.module.ts', 'utf8');
+        if (!pkg.dependencies?.['@nestjs/core']) throw new Error('Запустите рецепт из корня Nest-проекта');
+        if (!/@Module\s*\(\s*\{[\s\S]*?\bimports\s*:\s*\[/.test(module)) throw new Error('В src/app.module.ts ожидается @Module({ imports: [...] })');
+  - action: RUN
+    desc: Установка модуля конфигурации
+    command: npm
+    args: [install, --save, '@nestjs/config']
+  - action: PREPEND
+    desc: Импорт ConfigModule
+    to: src/app.module.ts
+    from: R::import
+  - action: REPLACE
+    desc: Регистрация глобального ConfigModule
+    to: src/app.module.ts
+    skipIfContains: ConfigModule.forRoot(
+    replace:
+      - ['(@Module\s*\(\s*\{[\s\S]*?\bimports\s*:\s*\[)', 'R::module']
+  - action: CREATE_FILE
+    desc: Пример переменных окружения
+    to: .env.example
+    from: R::env
+    onConflict: skip
+  - action: CREATE_FILE
+    desc: Локальный .env, если он ещё не существует
+    to: .env
+    from: R::env
+    onConflict: skip
+  - action: APPEND
+    desc: Исключение локального .env из Git
+    to: .gitignore
+    from: |
+      # Локальная конфигурация
+      .env
+      !.env.example
+$resources:
+  import: |-
+    import { ConfigModule } from '@nestjs/config';
+  module: |
+    $1
+        ConfigModule.forRoot({ isGlobal: true }),
+  env: |
+    PORT=3000

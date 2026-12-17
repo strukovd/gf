@@ -1,0 +1,34 @@
+key: log-port
+title: Логирование адреса и порта после запуска
+description: Чтение PORT через ConfigService и вывод фактического адреса после app.listen. Сначала выполните nest/config.
+steps:
+  - action: RUN
+    desc: Проверка конфигурации и стандартного app.listen
+    command: node
+    args:
+      - '-e'
+      - |
+        const fs = require('node:fs');
+        const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+        const module = fs.readFileSync('src/app.module.ts', 'utf8');
+        const main = fs.readFileSync('src/main.ts', 'utf8');
+        if (!pkg.dependencies?.['@nestjs/core']) throw new Error('Запустите рецепт из корня Nest-проекта');
+        if (!/ConfigModule\.forRoot\s*\(/.test(module)) throw new Error('Сначала выполните ff exec nest/config');
+        const standardListen = /await\s+app\.listen\(\s*(?:(?:process\.env\.PORT\s*\?\?\s*)?\d+|port)\s*\);/;
+        if (!main.includes('Приложение запущено:') && !standardListen.test(main)) throw new Error('Ожидается стандартный await app.listen(3000) или app.listen(process.env.PORT ?? 3000) без callback и host');
+  - action: PREPEND
+    desc: Импорт ConfigService
+    to: src/main.ts
+    from: R::import
+  - action: REPLACE
+    desc: Запуск на PORT из конфигурации и логирование фактического адреса
+    to: src/main.ts
+    skipIfContains: 'Приложение запущено:'
+    replace:
+      - ['await\s+app\.listen\(\s*(?:(?:process\.env\.PORT\s*\?\?\s*)?\d+|port)\s*\);', 'R::listen']
+$resources:
+  import: |-
+    import { ConfigService } from '@nestjs/config';
+  listen: |-
+    await app.listen(Number(app.get(ConfigService).get<string>('PORT') ?? 3000));
+      console.log(`Приложение запущено: ${await app.getUrl()}`);

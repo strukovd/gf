@@ -1,0 +1,11 @@
+key: new
+title: Создание NestJS-проекта на npm
+description: Запуск Nest CLI из родительской папки. Имя нового сервиса запрашивает Nest CLI.
+steps:
+  - action: RUN
+    desc: Создание проекта и установка npm-зависимостей
+    command: npx
+    args: ['--yes', '--package', '@nestjs/cli', 'nest', 'new', '--package-manager', 'npm']
+  - action: MANUAL
+    title: Проект создан
+    text: Перейдите в папку созданного сервиса. Остальные nest-рецепты запускайте из неё. Запуск сервиса — npm run start:dev.
