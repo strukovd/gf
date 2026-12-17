@@ -140,7 +140,7 @@ test('движок рецептов', async t => {
 		assert.equal(await readFile(path.join(root, 'after-run'), 'utf8'), 'from recipe + run\n + append\n');
 	});
 
-	await t.test('runCommand подменяет запуск RUN и видит записанные изменения', async () => {
+	await t.test('runCommand и onManual подменяют RUN и MANUAL', async () => {
 		const calls: string[] = [];
 		context.loadedRecipe.recipe.steps = [
 			{ action: 'CREATE_FILE', to: 'custom-run', from: 'written', onConflict: 'replace' },
@@ -153,6 +153,10 @@ test('движок рецептов', async t => {
 			},
 		});
 		assert.deepEqual(calls, ['tool a b @ nested', 'written']);
+		const manual: string[] = [];
+		context.loadedRecipe.recipe.steps = [{ action: 'MANUAL', title: 'Шаг', text: 'сделать руками' }];
+		await execute(context, { onManual: (title, text) => { manual.push(`${title}: ${text}`); } });
+		assert.deepEqual(manual, ['Шаг: сделать руками']);
 		context.loadedRecipe.recipe.steps = [{ action: 'RUN', command: 'tool' }];
 		await assert.rejects(execute(context, { runCommand: async () => { throw new Error('boom'); } }), /шаг 1 \(RUN\): boom/);
 	});

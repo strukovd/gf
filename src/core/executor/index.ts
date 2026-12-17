@@ -19,8 +19,9 @@ const handlers = {
 	REPLACE: replaceText,
 	CHECK: check,
 	RUN: run,
-	MANUAL: async (step, _context) => {
-		logger.output(`${step.title}\n${step.text}`);
+	MANUAL: async (step, context) => {
+		if(context.onManual) await context.onManual(step.title, step.text);
+		else logger.output(`${step.title}\n${step.text}`);
 	},
 } satisfies { [Action in RecipeStep['action']]: (step: RecipeStep & { action: Action }, context: StepContext) => Promise<void> };
 

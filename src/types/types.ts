@@ -38,6 +38,8 @@ export type ExecuteOptions = {
 	dryRun?: boolean;
 	/** Как запускать RUN. По умолчанию — дочерний процесс с выводом в текущий терминал. */
 	runCommand?: CommandRunner;
+	/** Как показать ручной шаг MANUAL. По умолчанию — вывод в stdout. */
+	onManual?: (title: string, text: string) => void | Promise<void>;
 };
 
 /** Контекст, который получают обработчики действий. */
