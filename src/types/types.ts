@@ -1,3 +1,5 @@
+import type { Workspace } from '../core/executor/workspace.js';
+
 export type LoadedRecipe = {
 	recipe: Recipe;
 	group: string;
@@ -16,6 +18,16 @@ export type Recipe = {
 export type RecipeContext = {
 	loadedRecipe: LoadedRecipe;
 	projectRoot: string;
+};
+
+export type ExecuteOptions = {
+	/** Не записывать файлы и не запускать RUN, только собрать изменения. */
+	dryRun?: boolean;
+};
+
+/** Контекст, который получают обработчики действий. */
+export type StepContext = RecipeContext & ExecuteOptions & {
+	workspace: Workspace;
 };
 
 type StepBase = { desc?: string };

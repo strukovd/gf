@@ -101,6 +101,45 @@ test('движок рецептов', async t => {
 		await assert.rejects(run([{ action: 'RUN', command: '/does-not-exist' }]), /ENOENT/);
 	});
 
+	await t.test('workspace: список изменений, dry-run и отказ без частичной записи', async () => {
+		await writeFile(path.join(root, 'ws'), 'one\n');
+		const steps: RecipeStep[] = [
+			{ action: 'APPEND', to: 'ws', from: 'two' },
+			{ action: 'CREATE_FILE', to: 'ws-new', from: 'new' },
+			{ action: 'RUN', command: '/bin/sh', args: ['-c', 'exit 0'] },
+		];
+		context.loadedRecipe.recipe.steps = steps;
+		const planned = await execute(context, { dryRun: true });
+		assert.deepEqual(planned.map(change => [path.basename(change.path), change.before, change.after]), [
+			['ws', 'one\n', 'one\ntwo\n'],
+			['ws-new', null, 'new'],
+		]);
+		assert.equal(await readFile(path.join(root, 'ws'), 'utf8'), 'one\n');
+		await assert.rejects(readFile(path.join(root, 'ws-new')), /ENOENT/);
+
+		await assert.rejects(run([
+			{ action: 'APPEND', to: 'ws', from: 'two' },
+			{ action: 'REPLACE', to: 'ws', replace: [['missing', 'x']] },
+		]), /Нет совпадения/);
+		assert.equal(await readFile(path.join(root, 'ws'), 'utf8'), 'one\n');
+
+		context.loadedRecipe.recipe.steps = steps;
+		const applied = await execute(context);
+		assert.equal(applied.length, 2);
+		assert.equal(await readFile(path.join(root, 'ws'), 'utf8'), 'one\ntwo\n');
+		context.loadedRecipe.recipe.steps = steps;
+		assert.deepEqual(await execute(context), []);
+	});
+
+	await t.test('RUN видит изменения предыдущих шагов, а следующие шаги — результат RUN', async () => {
+		await run([
+			{ action: 'CREATE_FILE', to: 'before-run', from: 'from recipe', onConflict: 'replace' },
+			{ action: 'RUN', command: '/bin/sh', args: ['-c', 'cat before-run > after-run; printf " + run" >> after-run'] },
+			{ action: 'APPEND', to: 'after-run', from: ' + append' },
+		]);
+		assert.equal(await readFile(path.join(root, 'after-run'), 'utf8'), 'from recipe + run\n + append\n');
+	});
+
 	await t.test('CLI-обработчик берёт рецепт из store и сбрасывает текущий рецепт', async () => {
 		const oldDirectory = appStore.WORKDIR;
 		const oldRecipes = appStore.RECIPES;
