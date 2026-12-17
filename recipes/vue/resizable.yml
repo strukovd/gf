@@ -1,0 +1,54 @@
+key: resizable
+title: Директива v-resizable
+description: Директива для изменения ширины блока мышью (v-resizable="300", v-resizable="{ width, min, max, side }"). Регистрируется в main.ts, стили ручки — в App.vue.
+steps:
+  - action: CHECK
+    file: src/main.ts
+    contains: '^app\.mount\('
+    message: В src/main.ts ожидается app.mount(...)
+  - action: CHECK
+    dependency: sass
+    message: Стили ручки написаны на scss — сначала примените рецепт vue/setup
+  - action: CREATE_FILE
+    from: F::files/directives/resizable.ts
+    to: src/directives/resizable.ts
+  - action: PREPEND
+    to: src/main.ts
+    from: "import { registerResizebleDirective } from './directives/resizable';\n"
+  - action: INSERT_BEFORE
+    to: src/main.ts
+    match: '^app\.mount\('
+    from: registerResizebleDirective(app);
+  - action: APPEND
+    desc: Стили ручки
+    to: src/App.vue
+    from: R::style
+$resources:
+  style: |
+    <style lang="scss">
+    .v-resizeble-handle {
+    	position: absolute;
+    	width: 1px;
+    	background: #f0f0f0;
+    	z-index: 99;
+    	top: 0;
+    	bottom: 0;
+    	height:100%;
+    	cursor: e-resize;
+    	border-radius: 3px;
+    	transition: all 100ms ease 0s;
+
+    	&[data-side='left'] {
+    		left: 0;
+    	}
+
+    	&[data-side='right'] {
+    		right: 0;
+    	}
+
+    	&:hover {
+    		background: #0079C2;
+    		width: 3px;
+    	}
+    }
+    </style>

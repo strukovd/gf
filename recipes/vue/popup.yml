@@ -1,0 +1,98 @@
+key: popup
+title: Контекстное меню ($popup)
+description: 'Плагин $popup и компонент Popup, поле popup в AppStore, подключение в main.ts и App.vue. Вызов — @contextmenu.prevent="$popup.show({ event: $event, items })".'
+steps:
+  - action: CHECK
+    dependency: pinia
+    message: Нужна Pinia (выберите её в npm create vue или установите)
+  - action: CHECK
+    dependency: sass
+    message: Компоненты используют scss — сначала примените рецепт vue/setup
+  - action: CHECK
+    file: src/main.ts
+    contains: '^app\.mount\('
+    message: В src/main.ts ожидается app.mount(...)
+  - action: CHECK
+    file: src/App.vue
+    contains: '<script setup'
+    message: Ожидается src/App.vue с <script setup>
+
+  - action: CREATE_FILE
+    desc: Плагин
+    from: F::files/plugins/popup.ts
+    to: src/plugins/popup.ts
+  - action: CREATE_FILE
+    desc: Меню
+    from: F::files/common/Popup.vue
+    to: src/components/common/Popup.vue
+  - action: CREATE_FILE
+    desc: BaseIcon для пунктов меню (если его ещё нет)
+    from: F::files/base/BaseIcon.vue
+    to: src/components/common/base/BaseIcon.vue
+
+  - action: CREATE_FILE
+    desc: AppStore (если его ещё нет)
+    from: F::files/stores/app.ts
+    to: src/stores/app.ts
+  - action: CHECK
+    file: src/stores/app.ts
+    contains: '^\s*state: \(\) => \(\{'
+    message: 'Ожидается options-store с "state: () => ({" в src/stores/app.ts'
+  - action: PREPEND
+    to: src/stores/app.ts
+    from: "import type { PopupModel } from '@/plugins/popup';\n"
+  - action: INSERT_AFTER
+    desc: Поле в state
+    to: src/stores/app.ts
+    match: '^\s*state: \(\) => \(\{'
+    from: "\t\tpopup: null as PopupModel | null,"
+
+  - action: PREPEND
+    desc: Регистрация плагина
+    to: src/main.ts
+    from: "import popup from './plugins/popup';\n"
+  - action: INSERT_BEFORE
+    to: src/main.ts
+    match: '^app\.mount\('
+    from: app.use(popup);
+
+  - action: REPLACE
+    desc: appStore в App.vue
+    to: src/App.vue
+    skipIfContains: const appStore = useAppStore();
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\n\nconst appStore = useAppStore();\n"]
+  - action: REPLACE
+    to: src/App.vue
+    skipIfContains: import { useAppStore } from '@/stores/app';
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\nimport { useAppStore } from '@/stores/app';\n"]
+  - action: REPLACE
+    to: src/App.vue
+    skipIfContains: import Popup from
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\nimport Popup from '@/components/common/Popup.vue';\n"]
+  - action: INSERT_AFTER
+    desc: Popup в начало шаблона
+    to: src/App.vue
+    match: '^<template>'
+    from: R::template
+    skipIfContains: <Popup
+  - action: APPEND
+    desc: Анимация появления
+    to: src/App.vue
+    from: R::style
+$resources:
+  template: |-
+    	<transition name="popup">
+    		<Popup v-if="appStore.popup"/>
+    	</transition>
+  style: |
+    <style>
+    .popup-enter-active, .popup-leave-active {
+    	transition:opacity .2s ease-in 0s;
+    }
+    .popup-enter-from, .popup-leave-to {
+    	opacity: 0;
+    }
+    </style>

@@ -1,0 +1,22 @@
+key: setup
+title: Подготовка Vue-проекта (sass, иконки MDI)
+description: Ставит sass и @mdi/font и подключает шрифт иконок в main.ts. Нужен перед базовыми компонентами, модалками, попапом и флагами.
+steps:
+  - action: CHECK
+    dependency: vue
+    message: Запустите рецепт из корня Vue-проекта
+  - action: CHECK
+    file: src/main.ts
+    message: Ожидается src/main.ts (проект из npm create vue)
+  - action: RUN
+    desc: sass — для <style lang="scss"> в компонентах
+    command: npm
+    args: [install, --save-dev, sass]
+  - action: RUN
+    desc: Шрифт иконок Material Design (BaseIcon name="mdi-...")
+    command: npm
+    args: [install, '@mdi/font']
+  - action: PREPEND
+    desc: Подключение иконок
+    to: src/main.ts
+    from: "import '@mdi/font/css/materialdesignicons.css';\n"

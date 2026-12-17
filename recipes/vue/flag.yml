@@ -1,0 +1,83 @@
+key: flag
+title: Уведомления-флаги ($flags)
+description: 'Плагин $flags и FlagWrapper, поле flags в AppStore, подключение в main.ts и App.vue. Вызов — this.$flags.success(''Сохранено''), .error(...), .warn(...), .info(...).'
+steps:
+  - action: CHECK
+    dependency: pinia
+    message: Нужна Pinia (выберите её в npm create vue или установите)
+  - action: CHECK
+    dependency: sass
+    message: Компоненты используют scss — сначала примените рецепт vue/setup
+  - action: CHECK
+    file: src/main.ts
+    contains: '^app\.mount\('
+    message: В src/main.ts ожидается app.mount(...)
+  - action: CHECK
+    file: src/App.vue
+    contains: '<script setup'
+    message: Ожидается src/App.vue с <script setup>
+
+  - action: CREATE_FILE
+    desc: Плагин
+    from: F::files/plugins/flag.ts
+    to: src/plugins/flag.ts
+  - action: CREATE_FILE
+    desc: Список флагов
+    from: F::files/common/FlagWrapper.vue
+    to: src/components/common/FlagWrapper.vue
+  - action: CREATE_FILE
+    desc: BaseIcon (если его ещё нет)
+    from: F::files/base/BaseIcon.vue
+    to: src/components/common/base/BaseIcon.vue
+
+  - action: CREATE_FILE
+    desc: AppStore (если его ещё нет)
+    from: F::files/stores/app.ts
+    to: src/stores/app.ts
+  - action: CHECK
+    file: src/stores/app.ts
+    contains: '^\s*state: \(\) => \(\{'
+    message: 'Ожидается options-store с "state: () => ({" в src/stores/app.ts'
+  - action: PREPEND
+    to: src/stores/app.ts
+    from: "import type { FlagsModel } from '@/plugins/flag';\n"
+  - action: INSERT_AFTER
+    desc: Поле в state
+    to: src/stores/app.ts
+    match: '^\s*state: \(\) => \(\{'
+    from: "\t\tflags: [] as FlagsModel[],"
+
+  - action: PREPEND
+    desc: Регистрация плагина
+    to: src/main.ts
+    from: "import flags from './plugins/flag';\n"
+  - action: INSERT_BEFORE
+    to: src/main.ts
+    match: '^app\.mount\('
+    from: app.use(flags);
+
+  - action: REPLACE
+    desc: appStore в App.vue
+    to: src/App.vue
+    skipIfContains: const appStore = useAppStore();
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\n\nconst appStore = useAppStore();\n"]
+  - action: REPLACE
+    to: src/App.vue
+    skipIfContains: import { useAppStore } from '@/stores/app';
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\nimport { useAppStore } from '@/stores/app';\n"]
+  - action: REPLACE
+    to: src/App.vue
+    skipIfContains: import FlagWrapper from
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\nimport FlagWrapper from '@/components/common/FlagWrapper.vue';\n"]
+  - action: INSERT_AFTER
+    desc: FlagWrapper в начало шаблона
+    to: src/App.vue
+    match: '^<template>'
+    from: R::template
+    skipIfContains: <FlagWrapper
+$resources:
+  template: |-
+    	<FlagWrapper v-if="appStore.flags.length"/>

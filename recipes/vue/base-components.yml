@@ -1,0 +1,37 @@
+key: base-components
+title: Базовые компоненты (Base*)
+description: Копирует BaseButton, BaseIcon, BaseTextBox и остальные Base-компоненты в src/components/common/base. Уже существующие файлы не трогает.
+steps:
+  - action: CHECK
+    dependency: sass
+    message: Компоненты используют scss — сначала примените рецепт vue/setup
+  - action: CREATE_FILE
+    from: F::files/base/BaseAutocomplete.vue
+    to: src/components/common/base/BaseAutocomplete.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseButton.vue
+    to: src/components/common/base/BaseButton.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseFilePicker.vue
+    to: src/components/common/base/BaseFilePicker.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseIcon.vue
+    to: src/components/common/base/BaseIcon.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseIsland.vue
+    to: src/components/common/base/BaseIsland.vue
+  - action: CREATE_FILE
+    from: F::files/base/BasePageable.vue
+    to: src/components/common/base/BasePageable.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseSkeleton.vue
+    to: src/components/common/base/BaseSkeleton.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseTable.vue
+    to: src/components/common/base/BaseTable.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseTabs.vue
+    to: src/components/common/base/BaseTabs.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseTextBox.vue
+    to: src/components/common/base/BaseTextBox.vue
