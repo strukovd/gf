@@ -8,6 +8,8 @@
 	"scripts": {
 		"dev": "tsx src/main.ts",
 		"build": "tsc",
+		"test": "tsx --test 'src/**/*.test.ts'",
+		"typecheck": "tsc --noEmit",
 		"deploy": "npm run build && npm link"
 	},
 	"dependencies": {
