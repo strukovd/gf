@@ -1,0 +1,30 @@
+key: files
+title: Пример файловых действий
+description: Создаёт .ff-example/config.txt в текущей директории и показывает действия движка.
+steps:
+  - action: CREATE_FILE
+    from: "mode=dev\n"
+    to: .ff-example/config.txt
+    onConflict: skip
+  - action: PREPEND
+    from: "# Пример рецепта ff\n"
+    to: .ff-example/config.txt
+  - action: APPEND
+    from: R::settings
+    to: .ff-example/config.txt
+    block:
+      start: '# >>> ff settings >>>'
+      end: '# <<< ff settings <<<'
+  - action: REPLACE
+    to: .ff-example/config.txt
+    skipIfContains: mode=demo
+    replace:
+      - ['mode=dev', 'mode=demo']
+  - action: RUN
+    command: printf
+    args: ["Пример RUN выполнен\n"]
+  - action: MANUAL
+    title: Готово
+    text: Проверьте файл .ff-example/config.txt. Пример можно запустить повторно.
+$resources:
+  settings: "owner=local\n"
