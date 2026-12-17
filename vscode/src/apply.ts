@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import path from 'node:path';
 import { execute, type FileChange } from '../../src/core/executor/index.js';
-import type { ExecuteOptions, LoadedRecipe } from '../../src/types/types.js';
+import type { CommandRunner, ExecuteOptions, LoadedRecipe } from '../../src/types/types.js';
 import { hasRun, recipeTitle } from './recipesTree.js';
 
 const SCHEME = 'ff-snapshot';
@@ -55,10 +55,7 @@ export class RecipeRunner {
 	}
 
 	async apply(loaded: LoadedRecipe, projectRoot: string): Promise<void> {
-		if(hasRun(loaded)) {
-			void vscode.window.showWarningMessage(`«${recipeTitle(loaded)}» запускает команды — из VS Code такие рецепты пока не применяются. Используйте ff exec ${loaded.recipe.key} в терминале.`);
-			return;
-		}
+		if(hasRun(loaded)) return this.applyWithRun(loaded, projectRoot);
 		await this.guard(loaded, async () => {
 			const manual: string[] = [];
 			const changes = await this.execute(loaded, projectRoot, {
@@ -80,6 +77,34 @@ export class RecipeRunner {
 			const action = await vscode.window.showInformationMessage(
 				`«${recipeTitle(loaded)}» применён · файлов изменено: ${changes.length}`,
 				'Показать изменения',
+			);
+			if(action) await this.showChanges(loaded, projectRoot, changes, 'disk');
+		});
+	}
+
+	/**
+	 * Рецепт с RUN нельзя показать заранее целиком: команды меняют файлы сами.
+	 * Поэтому — подтверждение со списком команд, затем настоящее выполнение
+	 * (как ff exec), команды — в терминале VS Code.
+	 */
+	private async applyWithRun(loaded: LoadedRecipe, projectRoot: string): Promise<void> {
+		const commands = loaded.recipe.steps.flatMap(step => step.action === 'RUN' ? [[step.command, ...(step.args ?? [])].join(' ')] : []);
+		const choice = await vscode.window.showWarningMessage(
+			`«${recipeTitle(loaded)}» запускает команды в ${path.basename(projectRoot)}`,
+			{ modal: true, detail: `Предпросмотр изменений для таких рецептов недоступен (можно посмотреть изменения без команд — «Предпросмотр»).\n\n${commands.join('\n')}` },
+			'Выполнить',
+		);
+		if(choice !== 'Выполнить') return;
+		await this.guard(loaded, async () => {
+			const manual: string[] = [];
+			const changes = await this.execute(loaded, projectRoot, {
+				runCommand: runInTerminal,
+				onManual: (title, text) => { manual.push(`${title}\n${text}`); },
+			});
+			await this.showManual(manual);
+			const action = await vscode.window.showInformationMessage(
+				`«${recipeTitle(loaded)}» выполнен · файлов изменено рецептом: ${changes.length}`,
+				...(changes.length ? ['Показать изменения'] : []),
 			);
 			if(action) await this.showChanges(loaded, projectRoot, changes, 'disk');
 		});
@@ -158,6 +183,36 @@ async function applyChanges(loaded: LoadedRecipe, projectRoot: string, changes: 
 	for(const document of opened) if(document.isDirty) await document.save();
 	return true;
 }
+
+let taskCounter = 0;
+
+/**
+ * RUN в терминале VS Code: задача без shell (как в CLI), с видимым выводом
+ * и вводом — например, Nest CLI спрашивает имя проекта.
+ */
+const runInTerminal: CommandRunner = async (command, args, cwd) => {
+	const name = `${[command, ...args].join(' ')} #${++taskCounter}`;
+	const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(cwd)) ?? vscode.workspace.workspaceFolders?.[0];
+	const task = new vscode.Task(
+		{ type: 'ff', command },
+		folder ?? vscode.TaskScope.Workspace,
+		name,
+		'ff',
+		new vscode.ProcessExecution(command, args, { cwd }),
+	);
+	task.presentationOptions = { reveal: vscode.TaskRevealKind.Always, focus: true, panel: vscode.TaskPanelKind.Dedicated, clear: true };
+	// Подписываемся до запуска: короткая команда может завершиться раньше, чем вернётся executeTask.
+	const exitCode = new Promise<number | undefined>(resolve => {
+		const listener = vscode.tasks.onDidEndTaskProcess(event => {
+			if(event.execution.task.name !== name) return;
+			listener.dispose();
+			resolve(event.exitCode);
+		});
+	});
+	await vscode.tasks.executeTask(task);
+	const code = await exitCode;
+	if(code !== 0) throw new Error(`Команда ${command} завершилась: ${code === undefined ? 'прервана' : `код ${code}`}`);
+};
 
 function nothingToDo(loaded: LoadedRecipe): string {
 	return `«${recipeTitle(loaded)}» ничего не меняет — похоже, уже применён`;

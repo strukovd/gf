@@ -154,7 +154,21 @@
 					"description": "Перед применением рецепта показывать панель предпросмотра изменений (можно снять галочки с отдельных файлов)."
 				}
 			}
-		}
+		},
+		"taskDefinitions": [
+			{
+				"type": "ff",
+				"required": [
+					"command"
+				],
+				"properties": {
+					"command": {
+						"type": "string",
+						"description": "Команда RUN из рецепта ff"
+					}
+				}
+			}
+		]
 	},
 	"scripts": {
 		"build": "node build.mjs",
