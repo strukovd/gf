@@ -1,0 +1,92 @@
+key: popup
+title: Контекстное меню ($popup)
+description: 'Плагин $popup и компонент Popup, поле popup в AppStore, подключение в app.vue. Вызов — @contextmenu.prevent="$popup.show({ event: $event, items })".'
+steps:
+  - action: CHECK
+    dependency: nuxt
+    message: Запустите рецепт из корня Nuxt-проекта
+  - action: CHECK
+    file: app/app.vue
+    message: Ожидается структура Nuxt 4 (папка app/)
+  - action: CHECK
+    dependency: '@pinia/nuxt'
+    message: Нужен модуль @pinia/nuxt (npx nuxi module add pinia)
+  - action: CHECK
+    dependency: sass
+    message: Компоненты используют scss — сначала примените рецепт nuxt/setup
+
+  - action: CREATE_FILE
+    desc: Плагин (подключается Nuxt автоматически)
+    from: F::files/plugins/popup.ts
+    to: app/plugins/popup.ts
+  - action: CREATE_FILE
+    desc: Меню
+    from: F::files/common/Popup.vue
+    to: app/components/common/Popup.vue
+  - action: CREATE_FILE
+    desc: BaseIcon для пунктов меню (если его ещё нет)
+    from: F::../vue/files/base/BaseIcon.vue
+    to: app/components/common/base/BaseIcon.vue
+
+  - action: CREATE_FILE
+    desc: AppStore (если его ещё нет)
+    from: F::files/stores/app.ts
+    to: app/stores/app.ts
+  - action: CHECK
+    file: app/stores/app.ts
+    contains: '^\s*state: \(\) => \(\{'
+    message: 'Ожидается options-store с "state: () => ({" в app/stores/app.ts'
+  - action: PREPEND
+    to: app/stores/app.ts
+    from: "import type { PopupModel } from '@/plugins/popup';\n"
+  - action: INSERT_AFTER
+    desc: Поле в state
+    to: app/stores/app.ts
+    match: '^\s*state: \(\) => \(\{'
+    from: "\t\tpopup: null as PopupModel | null,"
+
+  - action: INSERT_BEFORE
+    desc: <script setup> в app.vue, если его нет
+    to: app/app.vue
+    match: '^<template>'
+    from: "<script setup lang=\"ts\">\n</script>\n"
+    skipIfContains: '<script'
+  - action: CHECK
+    file: app/app.vue
+    contains: '<script setup'
+    message: Ожидается app/app.vue с <script setup>
+  - action: REPLACE
+    desc: appStore в app.vue
+    to: app/app.vue
+    skipIfContains: const appStore = useAppStore();
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\n\nconst appStore = useAppStore();\n"]
+  - action: REPLACE
+    to: app/app.vue
+    skipIfContains: import Popup from
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\nimport Popup from '~/components/common/Popup.vue';\n"]
+  - action: INSERT_AFTER
+    desc: Popup в начало шаблона
+    to: app/app.vue
+    match: '^<template>'
+    from: R::template
+    skipIfContains: <Popup
+  - action: APPEND
+    desc: Анимация появления
+    to: app/app.vue
+    from: R::style
+$resources:
+  template: |-
+    	<transition name="popup">
+    		<Popup v-if="appStore.popup"/>
+    	</transition>
+  style: |
+    <style>
+    .popup-enter-active, .popup-leave-active {
+    	transition:opacity .2s ease-in 0s;
+    }
+    .popup-enter-from, .popup-leave-to {
+    	opacity: 0;
+    }
+    </style>

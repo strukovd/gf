@@ -1,0 +1,49 @@
+key: resizable
+title: Директива v-resizeble
+description: 'Директива для изменения ширины блока мышью (v-resizeble="300", v-resizeble="{ width, min, max, side }"). Nuxt-плагин только для клиента, стили ручки — в app.vue.'
+steps:
+  - action: CHECK
+    dependency: nuxt
+    message: Запустите рецепт из корня Nuxt-проекта
+  - action: CHECK
+    file: app/app.vue
+    message: Ожидается структура Nuxt 4 (папка app/)
+  - action: CHECK
+    dependency: sass
+    message: Стили ручки написаны на scss — сначала примените рецепт nuxt/setup
+  - action: CREATE_FILE
+    from: F::files/plugins/resizeble.client.ts
+    to: app/plugins/resizeble.client.ts
+  - action: APPEND
+    desc: Стили ручки
+    to: app/app.vue
+    from: R::style
+$resources:
+  style: |
+    <style lang="scss">
+    .v-resizeble-handle {
+    	position: absolute;
+    	width: 1px;
+    	background: #f0f0f0;
+    	z-index: 99;
+    	top: 0;
+    	bottom: 0;
+    	height:100%;
+    	cursor: e-resize;
+    	border-radius: 3px;
+    	transition: all 100ms ease 0s;
+
+    	&[data-side='left'] {
+    		left: 0;
+    	}
+
+    	&[data-side='right'] {
+    		right: 0;
+    	}
+
+    	&:hover {
+    		background: #0079C2;
+    		width: 3px;
+    	}
+    }
+    </style>

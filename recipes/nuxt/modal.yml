@@ -1,0 +1,99 @@
+key: modal
+title: Модальные окна ($modal)
+description: 'Плагин $modal, ModalWrapper и пример ConfirmModal, поле modals в AppStore, подключение в app.vue. Вызов — $modal.show(''Confirm'', { title, payload }) или useNuxtApp().$modal.'
+steps:
+  - action: CHECK
+    dependency: nuxt
+    message: Запустите рецепт из корня Nuxt-проекта
+  - action: CHECK
+    file: app/app.vue
+    message: Ожидается структура Nuxt 4 (папка app/)
+  - action: CHECK
+    dependency: '@pinia/nuxt'
+    message: Нужен модуль @pinia/nuxt (npx nuxi module add pinia)
+  - action: CHECK
+    dependency: sass
+    message: Компоненты используют scss — сначала примените рецепт nuxt/setup
+
+  - action: CREATE_FILE
+    desc: Плагин (подключается Nuxt автоматически)
+    from: F::files/plugins/modal.ts
+    to: app/plugins/modal.ts
+  - action: CREATE_FILE
+    desc: Обёртка, которая показывает верхнее окно из стека
+    from: F::files/modals/ModalWrapper.vue
+    to: app/components/modals/ModalWrapper.vue
+  - action: CREATE_FILE
+    desc: Пример окна подтверждения
+    from: F::files/modals/ConfirmModal.vue
+    to: app/components/modals/ConfirmModal.vue
+  - action: CREATE_FILE
+    desc: BaseButton и BaseIcon для ConfirmModal (если их ещё нет)
+    from: F::../vue/files/base/BaseButton.vue
+    to: app/components/common/base/BaseButton.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseIcon.vue
+    to: app/components/common/base/BaseIcon.vue
+
+  - action: CREATE_FILE
+    desc: AppStore (если его ещё нет)
+    from: F::files/stores/app.ts
+    to: app/stores/app.ts
+  - action: CHECK
+    file: app/stores/app.ts
+    contains: '^\s*state: \(\) => \(\{'
+    message: 'Ожидается options-store с "state: () => ({" в app/stores/app.ts'
+  - action: PREPEND
+    to: app/stores/app.ts
+    from: "import type { ModalModel } from '@/plugins/modal';\n"
+  - action: INSERT_AFTER
+    desc: Поле в state
+    to: app/stores/app.ts
+    match: '^\s*state: \(\) => \(\{'
+    from: "\t\tmodals: [] as ModalModel[],"
+
+  - action: INSERT_BEFORE
+    desc: <script setup> в app.vue, если его нет
+    to: app/app.vue
+    match: '^<template>'
+    from: "<script setup lang=\"ts\">\n</script>\n"
+    skipIfContains: '<script'
+  - action: CHECK
+    file: app/app.vue
+    contains: '<script setup'
+    message: Ожидается app/app.vue с <script setup>
+  - action: REPLACE
+    desc: appStore в app.vue
+    to: app/app.vue
+    skipIfContains: const appStore = useAppStore();
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\n\nconst appStore = useAppStore();\n"]
+  - action: REPLACE
+    to: app/app.vue
+    skipIfContains: import ModalWrapper from
+    replace:
+      - ['(<script setup[^>]*>)\r?\n?', "$1\nimport ModalWrapper from '~/components/modals/ModalWrapper.vue';\n"]
+  - action: INSERT_AFTER
+    desc: ModalWrapper в начало шаблона
+    to: app/app.vue
+    match: '^<template>'
+    from: R::template
+    skipIfContains: <ModalWrapper
+  - action: APPEND
+    desc: Анимация появления
+    to: app/app.vue
+    from: R::style
+$resources:
+  template: |-
+    	<transition name="modal">
+    		<ModalWrapper v-if="appStore.modals.length"/>
+    	</transition>
+  style: |
+    <style>
+    .modal-enter-active, .modal-leave-active {
+    	transition:opacity .2s ease-in 0s;
+    }
+    .modal-enter-from, .modal-leave-to {
+    	opacity: 0;
+    }
+    </style>

@@ -1,0 +1,34 @@
+key: setup
+title: Подготовка Nuxt-проекта (sass, иконки MDI)
+description: Ставит sass и @mdi/font и подключает шрифт иконок в nuxt.config. Нужен перед базовыми компонентами, модалками, попапом и флагами.
+steps:
+  - action: CHECK
+    dependency: nuxt
+    message: Запустите рецепт из корня Nuxt-проекта
+  - action: CHECK
+    file: app/app.vue
+    message: Ожидается структура Nuxt 4 (папка app/)
+  - action: CHECK
+    file: nuxt.config.ts
+    contains: '^\s*modules:'
+    message: В nuxt.config.ts ожидается поле modules
+  - action: RUN
+    desc: sass — для <style lang="scss"> в компонентах
+    command: npm
+    args: [install, --save-dev, sass]
+  - action: RUN
+    desc: Шрифт иконок Material Design (BaseIcon name="mdi-...")
+    command: npm
+    args: [install, '@mdi/font']
+  - action: INSERT_AFTER
+    desc: Поле css, если его нет
+    to: nuxt.config.ts
+    match: '^\s*modules:'
+    from: "  css: [\n  ],"
+    skipIfContains: 'css:'
+  - action: REPLACE
+    desc: Подключение иконок
+    to: nuxt.config.ts
+    skipIfContains: '@mdi/font/css/materialdesignicons.css'
+    replace:
+      - ['(css:\s*\[)', "$1\n    '@mdi/font/css/materialdesignicons.css',"]

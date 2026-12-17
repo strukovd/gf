@@ -1,0 +1,43 @@
+key: base-components
+title: Базовые компоненты (Base*)
+description: Копирует BaseButton, BaseIcon, BaseTextBox и остальные Base-компоненты в app/components/common/base. Уже существующие файлы не трогает.
+steps:
+  - action: CHECK
+    dependency: nuxt
+    message: Запустите рецепт из корня Nuxt-проекта
+  - action: CHECK
+    file: app/app.vue
+    message: Ожидается структура Nuxt 4 (папка app/)
+  - action: CHECK
+    dependency: sass
+    message: Компоненты используют scss — сначала примените рецепт nuxt/setup
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseAutocomplete.vue
+    to: app/components/common/base/BaseAutocomplete.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseButton.vue
+    to: app/components/common/base/BaseButton.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseFilePicker.vue
+    to: app/components/common/base/BaseFilePicker.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseIcon.vue
+    to: app/components/common/base/BaseIcon.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseIsland.vue
+    to: app/components/common/base/BaseIsland.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BasePageable.vue
+    to: app/components/common/base/BasePageable.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseSkeleton.vue
+    to: app/components/common/base/BaseSkeleton.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseTable.vue
+    to: app/components/common/base/BaseTable.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseTabs.vue
+    to: app/components/common/base/BaseTabs.vue
+  - action: CREATE_FILE
+    from: F::../vue/files/base/BaseTextBox.vue
+    to: app/components/common/base/BaseTextBox.vue
