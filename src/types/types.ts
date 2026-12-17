@@ -30,9 +30,14 @@ export type RecipeContext = {
 	projectRoot: string;
 };
 
+/** Запускает внешнюю команду и завершается после её успешного окончания (иначе — ошибка). */
+export type CommandRunner = (command: string, args: string[], cwd: string) => Promise<void>;
+
 export type ExecuteOptions = {
 	/** Не записывать файлы и не запускать RUN, только собрать изменения. */
 	dryRun?: boolean;
+	/** Как запускать RUN. По умолчанию — дочерний процесс с выводом в текущий терминал. */
+	runCommand?: CommandRunner;
 };
 
 /** Контекст, который получают обработчики действий. */

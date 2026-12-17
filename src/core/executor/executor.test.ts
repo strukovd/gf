@@ -140,6 +140,23 @@ test('движок рецептов', async t => {
 		assert.equal(await readFile(path.join(root, 'after-run'), 'utf8'), 'from recipe + run\n + append\n');
 	});
 
+	await t.test('runCommand подменяет запуск RUN и видит записанные изменения', async () => {
+		const calls: string[] = [];
+		context.loadedRecipe.recipe.steps = [
+			{ action: 'CREATE_FILE', to: 'custom-run', from: 'written', onConflict: 'replace' },
+			{ action: 'RUN', command: 'tool', args: ['a', 'b'], cwd: 'nested' },
+		];
+		await execute(context, {
+			runCommand: async (command, args, cwd) => {
+				calls.push(`${command} ${args.join(' ')} @ ${path.relative(root, cwd)}`);
+				calls.push(await readFile(path.join(root, 'custom-run'), 'utf8'));
+			},
+		});
+		assert.deepEqual(calls, ['tool a b @ nested', 'written']);
+		context.loadedRecipe.recipe.steps = [{ action: 'RUN', command: 'tool' }];
+		await assert.rejects(execute(context, { runCommand: async () => { throw new Error('boom'); } }), /шаг 1 \(RUN\): boom/);
+	});
+
 	await t.test('INSERT_AFTER и INSERT_BEFORE: строкой ниже/выше, без дублей, CRLF', async () => {
 		await writeFile(path.join(root, 'insert'), 'import a;\nconst app = create(\n  x);\nlisten();');
 		const steps: RecipeStep[] = [
