@@ -1,0 +1,10 @@
+key: dynamic-row
+title: Компонент DynamicRow
+description: 'Редактируемые строки таблицы (<tr> с contenteditable-ячейками) для v-model string[][]: снизу всегда пустая строка для ввода, пустые строки убираются, Enter и стрелки переходят по ячейкам, presetKeys фиксируют обязательные строки. Вставляется внутрь <tbody>.'
+steps:
+  - action: CHECK
+    dependency: vue
+    message: Запустите рецепт из корня Vue-проекта
+  - action: CREATE_FILE
+    from: F::../nuxt/files/common/DynamicRow.vue
+    to: src/components/common/DynamicRow.vue

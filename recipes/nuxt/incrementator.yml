@@ -1,0 +1,13 @@
+key: incrementator
+title: Компонент Incrementator
+description: 'Анимированный счётчик числа: стартует, когда элемент появился на экране, при смене value плавно доезжает до нового значения.'
+steps:
+  - action: CHECK
+    dependency: nuxt
+    message: Запустите рецепт из корня Nuxt-проекта
+  - action: CHECK
+    file: app/app.vue
+    message: Ожидается структура Nuxt 4 (папка app/)
+  - action: CREATE_FILE
+    from: F::files/common/Incrementator.vue
+    to: app/components/common/Incrementator.vue
