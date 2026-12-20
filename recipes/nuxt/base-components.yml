@@ -65,3 +65,6 @@ steps:
   - action: CREATE_FILE
     from: F::files/base/BaseTextBox.vue
     to: app/components/common/base/BaseTextBox.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseUserPicker.vue
+    to: app/components/common/base/BaseUserPicker.vue

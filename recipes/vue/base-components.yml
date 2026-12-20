@@ -62,6 +62,9 @@ steps:
   - action: CREATE_FILE
     from: F::../nuxt/files/base/BaseTextBox.vue
     to: src/components/common/base/BaseTextBox.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseUserPicker.vue
+    to: src/components/common/base/BaseUserPicker.vue
   - action: REPLACE
     to: src/components/common/base/BaseBreadcrumbs.vue
     flags: gm
