@@ -1,37 +1,70 @@
 key: base-components
 title: Базовые компоненты (Base*)
-description: Копирует BaseButton, BaseIcon, BaseTextBox и остальные Base-компоненты в src/components/common/base. Уже существующие файлы не трогает.
+description: Копирует Base-компоненты (поля на BaseField, кнопки, таблица, вкладки и др.) в src/components/common/base. Эталон общий с Nuxt, ссылки NuxtLink заменяются на RouterLink. Уже существующие файлы не трогает.
 steps:
   - action: CHECK
     dependency: sass
     message: Компоненты используют scss — сначала примените рецепт vue/setup
+  - action: CHECK
+    dependency: vue-router
+    message: BaseBreadcrumbs использует RouterLink — нужен vue-router
   - action: CREATE_FILE
-    from: F::files/base/BaseAutocomplete.vue
+    from: F::../nuxt/files/base/BaseAutocompleteMultiple.vue
+    to: src/components/common/base/BaseAutocompleteMultiple.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseAutocompleteSingle.vue
+    to: src/components/common/base/BaseAutocompleteSingle.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseAutocomplete.vue
     to: src/components/common/base/BaseAutocomplete.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseButton.vue
+    from: F::../nuxt/files/base/BaseBreadcrumbs.vue
+    to: src/components/common/base/BaseBreadcrumbs.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseButton.vue
     to: src/components/common/base/BaseButton.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseFilePicker.vue
+    from: F::../nuxt/files/base/BaseCheckbox.vue
+    to: src/components/common/base/BaseCheckbox.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseDropdown.vue
+    to: src/components/common/base/BaseDropdown.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseField.vue
+    to: src/components/common/base/BaseField.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseFileMultiPicker.vue
+    to: src/components/common/base/BaseFileMultiPicker.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BaseFilePicker.vue
     to: src/components/common/base/BaseFilePicker.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseIcon.vue
+    from: F::../nuxt/files/base/BaseIcon.vue
     to: src/components/common/base/BaseIcon.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseIsland.vue
+    from: F::../nuxt/files/base/BaseIsland.vue
     to: src/components/common/base/BaseIsland.vue
   - action: CREATE_FILE
-    from: F::files/base/BasePageable.vue
+    from: F::../nuxt/files/base/BaseMemo.vue
+    to: src/components/common/base/BaseMemo.vue
+  - action: CREATE_FILE
+    from: F::../nuxt/files/base/BasePageable.vue
     to: src/components/common/base/BasePageable.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseSkeleton.vue
+    from: F::../nuxt/files/base/BaseSkeleton.vue
     to: src/components/common/base/BaseSkeleton.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseTable.vue
+    from: F::../nuxt/files/base/BaseTable.vue
     to: src/components/common/base/BaseTable.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseTabs.vue
+    from: F::../nuxt/files/base/BaseTabs.vue
     to: src/components/common/base/BaseTabs.vue
   - action: CREATE_FILE
-    from: F::files/base/BaseTextBox.vue
+    from: F::../nuxt/files/base/BaseTextBox.vue
     to: src/components/common/base/BaseTextBox.vue
+  - action: REPLACE
+    to: src/components/common/base/BaseBreadcrumbs.vue
+    flags: gm
+    skipIfContains: RouterLink
+    replace:
+      - ['NuxtLink', 'RouterLink']

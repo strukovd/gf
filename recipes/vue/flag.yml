@@ -27,7 +27,7 @@ steps:
     to: src/components/common/FlagWrapper.vue
   - action: CREATE_FILE
     desc: BaseIcon (если его ещё нет)
-    from: F::files/base/BaseIcon.vue
+    from: F::../nuxt/files/base/BaseIcon.vue
     to: src/components/common/base/BaseIcon.vue
 
   - action: CREATE_FILE

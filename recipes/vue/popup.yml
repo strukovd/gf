@@ -27,7 +27,7 @@ steps:
     to: src/components/common/Popup.vue
   - action: CREATE_FILE
     desc: BaseIcon для пунктов меню (если его ещё нет)
-    from: F::files/base/BaseIcon.vue
+    from: F::../nuxt/files/base/BaseIcon.vue
     to: src/components/common/base/BaseIcon.vue
 
   - action: CREATE_FILE

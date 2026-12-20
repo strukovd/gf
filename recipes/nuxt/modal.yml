@@ -29,10 +29,10 @@ steps:
     to: app/components/modals/ConfirmModal.vue
   - action: CREATE_FILE
     desc: BaseButton и BaseIcon для ConfirmModal (если их ещё нет)
-    from: F::../vue/files/base/BaseButton.vue
+    from: F::files/base/BaseButton.vue
     to: app/components/common/base/BaseButton.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseIcon.vue
+    from: F::files/base/BaseIcon.vue
     to: app/components/common/base/BaseIcon.vue
 
   - action: CREATE_FILE

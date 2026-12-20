@@ -1,6 +1,6 @@
 key: base-components
 title: Базовые компоненты (Base*)
-description: Копирует BaseButton, BaseIcon, BaseTextBox и остальные Base-компоненты в app/components/common/base. Уже существующие файлы не трогает.
+description: Копирует Base-компоненты (поля на BaseField, кнопки, таблица, вкладки и др.) в app/components/common/base. Уже существующие файлы не трогает.
 steps:
   - action: CHECK
     dependency: nuxt
@@ -12,32 +12,56 @@ steps:
     dependency: sass
     message: Компоненты используют scss — сначала примените рецепт nuxt/setup
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseAutocomplete.vue
+    from: F::files/base/BaseAutocompleteMultiple.vue
+    to: app/components/common/base/BaseAutocompleteMultiple.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseAutocompleteSingle.vue
+    to: app/components/common/base/BaseAutocompleteSingle.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseAutocomplete.vue
     to: app/components/common/base/BaseAutocomplete.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseButton.vue
+    from: F::files/base/BaseBreadcrumbs.vue
+    to: app/components/common/base/BaseBreadcrumbs.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseButton.vue
     to: app/components/common/base/BaseButton.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseFilePicker.vue
+    from: F::files/base/BaseCheckbox.vue
+    to: app/components/common/base/BaseCheckbox.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseDropdown.vue
+    to: app/components/common/base/BaseDropdown.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseField.vue
+    to: app/components/common/base/BaseField.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseFileMultiPicker.vue
+    to: app/components/common/base/BaseFileMultiPicker.vue
+  - action: CREATE_FILE
+    from: F::files/base/BaseFilePicker.vue
     to: app/components/common/base/BaseFilePicker.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseIcon.vue
+    from: F::files/base/BaseIcon.vue
     to: app/components/common/base/BaseIcon.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseIsland.vue
+    from: F::files/base/BaseIsland.vue
     to: app/components/common/base/BaseIsland.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BasePageable.vue
+    from: F::files/base/BaseMemo.vue
+    to: app/components/common/base/BaseMemo.vue
+  - action: CREATE_FILE
+    from: F::files/base/BasePageable.vue
     to: app/components/common/base/BasePageable.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseSkeleton.vue
+    from: F::files/base/BaseSkeleton.vue
     to: app/components/common/base/BaseSkeleton.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseTable.vue
+    from: F::files/base/BaseTable.vue
     to: app/components/common/base/BaseTable.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseTabs.vue
+    from: F::files/base/BaseTabs.vue
     to: app/components/common/base/BaseTabs.vue
   - action: CREATE_FILE
-    from: F::../vue/files/base/BaseTextBox.vue
+    from: F::files/base/BaseTextBox.vue
     to: app/components/common/base/BaseTextBox.vue
