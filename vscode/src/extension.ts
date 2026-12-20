@@ -7,6 +7,7 @@ import appStore from '../../src/store/app.js';
 import { RecipesTree, watchRecipes, type RecipeNode } from './recipesTree.js';
 import { RecipeRunner, Snapshots } from './apply.js';
 import { pickProjectRoot, pickRecipe } from './pick.js';
+import { ReferenceCompare } from './compare.js';
 
 const ANSI = /\x1b\[[0-9;]*m/g;
 
@@ -42,6 +43,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	let watcher = watchRecipes(tree, development);
 	const snapshots = new Snapshots();
 	const runner = new RecipeRunner(snapshots, log);
+	const compare = new ReferenceCompare(tree, snapshots, development);
+
+	/** Ошибка команды — сообщение и лог, а не тихий сбой. */
+	const safe = <A extends unknown[]>(run: (...args: A) => Promise<void>) => async (...args: A) => {
+		try {
+			await run(...args);
+		} catch(error) {
+			const message = error instanceof Error ? error.message : String(error);
+			log.error(message);
+			const choice = await vscode.window.showErrorMessage(message, 'Показать лог');
+			if(choice) log.show();
+		}
+	};
 
 	/** Рецепт из дерева или из списка; папка — из Explorer или выбор пользователя. */
 	const withRecipe = (action: 'apply' | 'preview') => async (arg?: RecipeNode | vscode.Uri) => {
@@ -55,6 +69,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
 	context.subscriptions.push(
 		snapshots.register(),
+		...compare.register(),
+		vscode.commands.registerCommand('ff.compareFile', safe((uri?: vscode.Uri) => compare.compareFile(uri))),
+		vscode.commands.registerCommand('ff.compareProject', safe((uri?: vscode.Uri) => compare.compareProject(uri))),
+		vscode.commands.registerCommand('ff.takeReference', safe(() => compare.takeReference())),
+		vscode.commands.registerCommand('ff.pushToReference', safe(() => compare.pushToReference())),
 		vscode.commands.registerCommand('ff.apply', withRecipe('apply')),
 		vscode.commands.registerCommand('ff.preview', withRecipe('preview')),
 		vscode.window.createTreeView('ff.recipes', { treeDataProvider: tree, showCollapseAll: true }),

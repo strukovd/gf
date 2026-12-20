@@ -74,6 +74,30 @@
 				"title": "Показать лог",
 				"category": "FF",
 				"icon": "$(output)"
+			},
+			{
+				"command": "ff.compareFile",
+				"title": "Сравнить с эталоном",
+				"category": "FF",
+				"icon": "$(diff)"
+			},
+			{
+				"command": "ff.compareProject",
+				"title": "Сравнить проект с эталонами…",
+				"category": "FF",
+				"icon": "$(diff-multiple)"
+			},
+			{
+				"command": "ff.takeReference",
+				"title": "Взять эталон в проект",
+				"category": "FF",
+				"icon": "$(arrow-right)"
+			},
+			{
+				"command": "ff.pushToReference",
+				"title": "Отправить версию проекта в эталон",
+				"category": "FF",
+				"icon": "$(arrow-left)"
 			}
 		],
 		"menus": {
@@ -125,6 +149,14 @@
 				{
 					"command": "ff.openRecipe",
 					"when": "false"
+				},
+				{
+					"command": "ff.takeReference",
+					"when": "ff.referenceDiff"
+				},
+				{
+					"command": "ff.pushToReference",
+					"when": "ff.referenceDiff"
 				}
 			],
 			"explorer/context": [
@@ -137,6 +169,35 @@
 					"command": "ff.preview",
 					"when": "explorerResourceIsFolder",
 					"group": "ff@2"
+				},
+				{
+					"command": "ff.compareProject",
+					"when": "explorerResourceIsFolder",
+					"group": "ff@3"
+				},
+				{
+					"command": "ff.compareFile",
+					"when": "!explorerResourceIsFolder",
+					"group": "ff@3"
+				}
+			],
+			"editor/context": [
+				{
+					"command": "ff.compareFile",
+					"when": "resourceScheme == file && !isInDiffEditor",
+					"group": "ff@1"
+				}
+			],
+			"editor/title": [
+				{
+					"command": "ff.pushToReference",
+					"when": "ff.referenceDiff",
+					"group": "navigation@1"
+				},
+				{
+					"command": "ff.takeReference",
+					"when": "ff.referenceDiff",
+					"group": "navigation@2"
 				}
 			]
 		},
